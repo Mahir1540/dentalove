@@ -134,6 +134,13 @@ header.solid{background:rgba(0,0,0,.9);backdrop-filter:blur(14px);border-color:v
 .checks li{display:flex;gap:14px;align-items:flex-start;font-weight:600;color:#e6ddcc}
 .checks li::before{content:"✓";flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:13px}
 
+
+/* videos */
+.vids{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px;scrollbar-color:var(--gold3) transparent}
+.vid{flex:0 0 340px;scroll-snap-align:start;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;height:600px}
+.vid iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:620px){.vid{flex-basis:88vw;height:560px}}
+
 /* certificates */
 .certs{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px;scrollbar-color:var(--gold3) transparent}
 .certs figure{flex:0 0 300px;scroll-snap-align:start;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;cursor:zoom-in;transition:.3s}
@@ -260,6 +267,7 @@ const CLINIC = {
       <a href="#services">Xidmətlər</a>
       <a href="#doctor">Həkim</a>
       <a href="#results">Nəticələr</a>
+      <a href="#videos">Videolar</a>
       <a href="#certs">Sertifikatlar</a>
       <a href="#faq">Suallar</a>
       <a href="#contact">Əlaqə</a>
@@ -356,6 +364,18 @@ const CLINIC = {
     </div>
     <div class="ba" id="baList"></div>
     <div style="text-align:center;margin-top:40px"><a class="btn btn-line js-ig" href="#" target="_blank" rel="noopener">Instagram-da daha çox · @dentalove_clinic</a></div>
+  </div>
+</section>
+
+<section class="sec alt" id="videos">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Videolar</span>
+      <h2>Həkimdən <span class="gold">faydalı məsləhətlər</span></h2>
+      <p class="lead">Klinikamızdan görüntülər və Dr. Vasif Mahmudovun izahları.</p>
+    </div>
+    <div class="cert-nav"><button id="vPrev" aria-label="Geri">←</button><button id="vNext" aria-label="İrəli">→</button></div>
+    <div class="vids" id="vidList"></div>
   </div>
 </section>
 
@@ -531,6 +551,10 @@ $('footSvc').innerHTML = SERVICES.slice(0,6).map(s=>`<li><a href="#services">${s
 document.querySelectorAll('[data-svc]').forEach(a=>a.addEventListener('click',()=>{$('svcSelect').value=a.dataset.svc}));
 $('baList').innerHTML = RESULTS.map(([f,c])=>`<figure class="reveal"><img src="img/${f}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
 $('certList').innerHTML = CERTS.map(([f,y,c])=>`<figure><img src="img/${f}.jpg" alt="${c}" loading="lazy"><figcaption><small>${y}</small>${c}</figcaption></figure>`).join('');
+const REELS = ["Dg-aopxINAB","DekCeMYIQ-U","DcjPhIGoS3-","DaLWqFmssxq","DaBNpgsoVRV","DZVSHwZoMRN","DZIfshaoMKh","DY2ShFdovxn","DYpbjs-IrBu","DYC7APvoZcR"];
+$('vidList').innerHTML = REELS.map(id=>`<div class="vid"><iframe src="https://www.instagram.com/reel/${id}/embed/" loading="lazy" allowtransparency="true" allowfullscreen title="DentaLove video"></iframe></div>`).join('');
+$('vPrev').onclick=()=>$('vidList').scrollBy({left:-360,behavior:'smooth'});
+$('vNext').onclick=()=>$('vidList').scrollBy({left:360,behavior:'smooth'});
 $('cPrev').onclick=()=>$('certList').scrollBy({left:-320,behavior:'smooth'});
 $('cNext').onclick=()=>$('certList').scrollBy({left:320,behavior:'smooth'});
 
