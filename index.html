@@ -136,20 +136,25 @@ header.solid{background:rgba(0,0,0,.9);backdrop-filter:blur(14px);border-color:v
 
 
 /* videos */
-.vids{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.vid{position:relative;display:block;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/4;background:#000;transition:.3s}
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1000px;margin:0 auto}
+.vid{position:relative;display:block;padding:0;cursor:pointer;color:var(--text);text-align:left;font:inherit;width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/4;background:#000;transition:.3s}
 .vid img{width:100%;height:100%;object-fit:cover;transition:.5s}
-.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.85))}
+.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.92) 82%)}
 .vid .play{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:2;width:68px;height:68px;border-radius:50%;background:rgba(201,162,75,.92);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(201,162,75,.2);transition:.3s}
 .vid .play svg{width:26px;height:26px;margin-left:4px;color:#140f05}
-.vid b{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;font-weight:700;font-size:15px;line-height:1.3}
+.vid b{position:absolute;font-family:var(--sans);left:16px;right:16px;bottom:14px;z-index:2;font-weight:700;font-size:15px;line-height:1.3}
 .vid:hover{border-color:var(--gold);transform:translateY(-4px)}
 .vid:hover img{transform:scale(1.05)}
 .vid:hover .play{box-shadow:0 0 0 16px rgba(201,162,75,.25)}
 .vid.more{display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 30%,rgba(201,162,75,.25),#0b0a08)}
 .vid.more::after{display:none}
 .vid.more span{font-family:var(--serif);font-size:30px;color:var(--gold2);line-height:1.15}
-@media (max-width:1050px){.vids{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1050px){.vids{grid-template-columns:repeat(2,1fr)}.vid:first-child{grid-column:span 2;aspect-ratio:1/1}}
+.vm{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+.vm.open{display:flex}
+.vm video{max-height:84vh;max-width:100%;aspect-ratio:9/16;border-radius:16px;background:#000;border:1px solid var(--line)}
+.vm p{color:var(--gold2);font-weight:700;text-align:center}
+.vm .x{position:absolute;top:16px;right:16px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff;font-size:24px;cursor:pointer;z-index:2}
 @media (max-width:620px){.vids{gap:10px}.vid .play{width:52px;height:52px}.vid b{font-size:13px;left:12px;right:12px}.vid.more span{font-size:24px}}
 
 /* certificates */
@@ -383,7 +388,7 @@ const CLINIC = {
     <div class="sec-head reveal">
       <span class="eyebrow">Videolar</span>
       <h2>Həkimdən <span class="gold">faydalı məsləhətlər</span></h2>
-      <p class="lead">Klinikamızdan görüntülər və həkimlərimizin izahları. Videoya toxunun — Instagram-da açılacaq.</p>
+      <p class="lead">Klinikamızdan görüntülər və həkimlərimizin izahları. Videoya toxunun — burada oynayacaq.</p>
     </div>
     <div class="vids" id="vidList"></div>
   </div>
@@ -515,6 +520,8 @@ const CLINIC = {
 
 <a class="wa-fab js-wa" href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
 
+<div class="vm" id="vm"><button class="x" aria-label="Bağla">×</button><video controls playsinline preload="none"></video><p></p></div>
+
 <div class="lb" id="lb"><button class="x" aria-label="Bağla">×</button><button class="p" aria-label="Əvvəlki">‹</button><img alt=""><button class="n" aria-label="Növbəti">›</button></div>
 
 <script>
@@ -562,18 +569,25 @@ document.querySelectorAll('[data-svc]').forEach(a=>a.addEventListener('click',()
 $('baList').innerHTML = RESULTS.map(([f,c])=>`<figure class="reveal"><img src="img/${f}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
 $('certList').innerHTML = CERTS.map(([f,y,c])=>`<figure><img src="img/${f}.jpg" alt="${c}" loading="lazy"><figcaption><small>${y}</small>${c}</figcaption></figure>`).join('');
 const VIDEOS = [
-  ["v-diabet","Şəkər xəstələrinə implant etmək olarmı?"],
-  ["v-ortho","Ortodontik müalicə üçün"],
-  ["v-seher","Dişləri səhər, yoxsa axşam fırçalamaq?"],
-  ["v-nasa","NASA texnologiyası ağzınızda — breketlər"],
-  ["v-yay","Yay gəldi, dişləriniz buna hazırdır?"],
-  ["v-pasient","Pasientimizdə yeni gülüş"],
-  ["v-denture","Dişsizlikdə bərpa yolları"]
+  ["klinika","DentaLove Clinic-ə xoş gəlmisiniz"],
+  ["diabet-implant","Şəkər xəstələrinə implant etmək olarmı?"],
+  ["implant-agri","İmplant əməliyyatı ağrılıdırmı?"],
+  ["ortodont-secim","Ortodontik müalicə üçün klinika necə seçilir?"],
+  ["ortodont-miflar","Ortodontiya haqqında yanlış fikirlər"],
+  ["breket-sonra","Breketdən sonra nəticəni necə qorumalı?"],
+  ["usaq-aparat","Uşaqlarda ortodontik aparat"],
+  ["dis-mecunu","Ağardıcı diş məcunu və düzgün fırçalama"],
+  ["protez","Protezin hazırlanması"]
 ];
-const REELS_URL = "https://www.instagram.com/dentalove_clinic/reels/";
 const play = '<span class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg></span>';
-$('vidList').innerHTML = VIDEOS.map(([f,t])=>`<a class="vid reveal" href="${REELS_URL}" target="_blank" rel="noopener"><img src="img/${f}.jpg" alt="${t}" loading="lazy">${play}<b>${t}</b></a>`).join('')
-  + `<a class="vid more reveal" href="${REELS_URL}" target="_blank" rel="noopener"><span>Bütün videolar<br>Instagram-da →</span></a>`;
+$('vidList').innerHTML = VIDEOS.map(([f,t])=>`<button class="vid reveal" data-v="${f}" data-t="${t}"><img src="video/${f}.jpg" alt="${t}" loading="lazy">${play}<b>${t}</b></button>`).join('');
+const vm=$('vm'), vmv=vm.querySelector('video');
+$('vidList').addEventListener('click',e=>{const c=e.target.closest('.vid'); if(!c) return;
+  vmv.poster=`video/${c.dataset.v}.jpg`; vmv.src=`video/${c.dataset.v}.mp4`; vm.querySelector('p').textContent=c.dataset.t;
+  vm.classList.add('open'); document.body.classList.add('lock'); vmv.play().catch(()=>{});});
+const vclose=()=>{vmv.pause(); vmv.removeAttribute('src'); vmv.load(); vm.classList.remove('open'); document.body.classList.remove('lock')};
+vm.querySelector('.x').onclick=vclose; vm.addEventListener('click',e=>{if(e.target===vm)vclose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&vm.classList.contains('open'))vclose()});
 $('cPrev').onclick=()=>$('certList').scrollBy({left:-320,behavior:'smooth'});
 $('cNext').onclick=()=>$('certList').scrollBy({left:320,behavior:'smooth'});
 
